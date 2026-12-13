@@ -8,15 +8,10 @@
   <color name="green_50">#F1F1F1</color>
   <color name="green_100">#52F5FF</color>
   <color name="green_400">#3CB4FF</color>
-  <color name="green_500">#36A2FF</color>
   <color name="green_600">#3194F6</color>
   <color name="green_700">#2B82D9</color>
-  <color name="yellow_500">#53FAFF</color>
-  <color name="pink_500">#1D568F</color>
-  <color name="cyan_500">#37A5FF</color>
   <color name="amber_500">#47D5FF</color>
   <color name="blue_400">#37A5FF</color>
-  <color name="blue_500">#3192F3</color>
   <color name="blue_600">#2C84DD</color>
   <color name="grey_300">#E0E0E0</color>
   <color name="grey_400">#BDBDBD</color>
@@ -24,4 +19,10 @@
   <color name="grey_600">#757575</color>
   <color name="grey_900">#212121</color>
   <color name="grey_400_transparent">#44BDBDBD</color>
+  <!-- GRAPHENE: kept for the notifications LED color picker -->
+  <color name="green_500">#36A2FF</color>
+  <color name="yellow_500">#53FAFF</color>
+  <color name="pink_500">#1D568F</color>
+  <color name="cyan_500">#37A5FF</color>
+  <color name="blue_500">#3192F3</color>
 </resources>

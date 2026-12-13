@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright 2026 Graphene Messenger, LLC
+  ~ SPDX-License-Identifier: AGPL-3.0-only
+  -->
+<resources>
+  <!-- The HUD floats over a viewfinder, so it stays on the dark palette whatever theme the host is in. -->
+  <color name="CameraHud_control_background">#CC333333</color>
+  <color name="CameraHud_control_foreground">#FFFFFF</color>
+  <!-- The record red has no equivalent in the Signal palette. -->
+  <color name="CameraHud_control_red_background">#1E5A97</color>
+</resources>

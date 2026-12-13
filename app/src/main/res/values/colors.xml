@@ -40,14 +40,19 @@
   <color name="transparent">#00FFFFFF</color>
   <color name="transparent_black">#00000000</color>
   <color name="media_preview_bar_background">@color/signal_dark_colorNeutral_87</color>
+  <!-- GRAPHENE: the fork's storage management colors. -->
   <color name="storage_color_empty">#A8A8A8</color>
   <color name="storage_color_photos">#37A4FF</color>
   <color name="storage_color_videos">#3BB1FF</color>
   <color name="storage_color_audio">#308FEF</color>
   <color name="storage_color_files">#2879CA</color>
-  <!-- <color name="conversation_list_archive_background_start">@color/signal_colorPrimary</color> -->
-  <!-- <color name="conversation_list_archive_background_end">@color/signal_colorPrimary</color> -->
+  <color name="storage_color_messages">#3297FC</color>
+  <color name="storage_color_stickers">#35A0FF</color>
+  <color name="storage_color_other">#8F8F8F</color>
+  <color name="conversation_list_archive_background_start">@color/signal_colorPrimary</color>
+  <color name="conversation_list_archive_background_end">@color/signal_colorPrimary</color>
   <color name="safety_number_card_grey">@color/graphene_tertiary_fixed</color>
   <color name="safety_number_card_blue">@color/graphene_core_ultramarine</color>
   <color name="notification_background_ultramarine">#205F9E</color>
+  <color name="reminder_background">#59FFFF</color>
 </resources>

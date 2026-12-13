@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="storage_color_empty">@color/core_grey_50</color>
+  <color name="storage_color_photos">#2164A7</color>
+  <color name="storage_color_videos">#48D7FF</color>
+  <color name="storage_color_audio">@color/core_ultramarine</color>
+  <color name="storage_color_files">#1D5893</color>
+  <color name="storage_color_messages">#3297FC</color>
+  <color name="storage_color_stickers">#35A0FF</color>
+  <color name="storage_color_other">#8F8F8F</color>
+</resources>

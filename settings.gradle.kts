@@ -5,6 +5,9 @@ pluginManagement {
         includeGroupByRegex("(com\\.(android|google)|androidx?)(\\..*)?")
       }
     }
+    // GRAPHENE: Maven Central mirror to avoid HTTP 429 rate limits.
+    // Keep this in sync with build-logic, buildSrc, and the root buildscript.
+    maven("https://maven-central.storage.googleapis.com/maven2")
     mavenCentral()
   }
   includeBuild("build-logic")
@@ -17,37 +20,27 @@ dependencyResolutionManagement {
         includeGroupByRegex("(com\\.(android|google)|androidx?)(\\..*)?")
       }
     }
-    mavenLocal {
-      content {
-        includeGroup("im.molly")
-        includeGroup("org.signal")
-      }
-    }
+    // GRAPHENE: Local Maven repositories for prebuilt dependencies.
     maven {
-      url = uri("https://dl.cloudsmith.io/public/mollyim/ringrtc/maven/")
+      url = uri(rootDir.resolve("prebuilts/ringrtc"))
       content {
         includeModule("im.molly", "ringrtc-android")
       }
     }
     maven {
-      url = uri("https://dl.cloudsmith.io/public/mollyim/libsignal/maven/")
+      url = uri(rootDir.resolve("prebuilts/libsignal"))
       content {
         includeModule("im.molly", "libsignal-client")
         includeModule("im.molly", "libsignal-android")
       }
     }
     maven {
-      url = uri("https://raw.githubusercontent.com/signalapp/maven/master/sqlcipher/release/")
+      url = uri(rootDir.resolve("prebuilts/libaesgcm"))
       content {
-        includeModule("org.signal", "sqlcipher-android")
+        includeModule("im.molly", "aesgcmprovider")
       }
     }
-    maven {
-      url = uri("https://raw.githubusercontent.com/signalapp/maven/master/aesgcmprovider/release/")
-      content {
-        includeModule("org.signal", "aesgcmprovider")
-      }
-    }
+    maven("https://maven-central.storage.googleapis.com/maven2")
     mavenCentral()
   }
   versionCatalogs {
@@ -57,6 +50,10 @@ dependencyResolutionManagement {
     }
     create("lintLibs") {
       from(files("gradle/lint-libs.versions.toml"))
+    }
+    // GRAPHENE: Play Services compatibility reference versions.
+    create("playServices") {
+      from(files("core-gms/play-services.versions.toml"))
     }
   }
 }
@@ -79,11 +76,10 @@ include(":app")
 // Core modules
 include(":core:util")
 include(":core:util-jvm")
-include(":core:models")
-include(":core:models-jvm")
 include(":core:network")
 include(":core:ui")
 include(":core:serialization")
+include(":core:database")
 
 // FOSS GMS modules
 include(":core-gms:base")
@@ -109,15 +105,28 @@ include(":lib:image-editor")
 include(":lib:debuglogs-viewer")
 include(":lib:blurhash")
 include(":lib:apng")
+include(":lib:emoji")
 include(":lib:archive")
+include(":lib:ui-components")
+include(":lib:signal-login")
+include(":lib:password-manager")
+include(":lib:storage")
+include(":lib:remote-config")
+include(":lib:locale")
 
 // Feature modules
+include(":feature:app-settings")
 include(":feature:registration")
 include(":feature:camera")
 include(":feature:media-send")
+include(":feature:chat-settings")
+include(":feature:media-keyboard")
+include(":feature:media-viewer")
+include(":feature:media-overview")
 
 // Testing/Lint modules
 include(":lintchecks")
 include(":fast-lint")
+include(":screener")
 
 rootProject.name = "Graphene"

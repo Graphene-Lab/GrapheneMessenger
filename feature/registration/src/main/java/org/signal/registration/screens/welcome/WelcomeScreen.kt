@@ -48,11 +48,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -62,8 +64,12 @@ import org.signal.core.ui.WindowBreakpoint
 import org.signal.core.ui.compose.AllDevicePreviews
 import org.signal.core.ui.compose.BottomSheets
 import org.signal.core.ui.compose.Buttons
+import org.signal.core.ui.compose.DropdownMenus
+import org.signal.core.ui.compose.IconButtons.IconButton
 import org.signal.core.ui.compose.Previews
+import org.signal.core.ui.compose.Scaffolds
 import org.signal.core.ui.compose.SignalIcons
+import org.signal.core.ui.compose.TabletPortraitDayPreview
 import org.signal.core.ui.compose.dismissWithAnimation
 import org.signal.core.ui.compose.horizontalGutters
 import org.signal.core.ui.compose.theme.SignalTheme
@@ -75,6 +81,7 @@ import org.signal.registration.screens.attachDebugLogHelper
 import org.signal.registration.test.TestTags
 import kotlin.math.pow
 import kotlin.math.sqrt
+import org.signal.core.ui.R as CoreR
 
 /**
  * Welcome screen for the registration flow.
@@ -82,40 +89,39 @@ import kotlin.math.sqrt
  */
 @Composable
 fun WelcomeScreen(
+  state: WelcomeScreenState,
   onEvent: (WelcomeScreenEvents) -> Unit,
-  modifier: Modifier = Modifier,
-  isLinkAndSyncAvailable: Boolean = false
+  modifier: Modifier = Modifier
 ) {
   var showBottomSheet by remember { mutableStateOf(false) }
   val windowBreakpoint = rememberWindowBreakpoint()
   val onRestoreOrTransferClick = { showBottomSheet = true }
-  val onTermsAndPrivacyClick = { onEvent(WelcomeScreenEvents.ViewTermsAndPrivacy) }
-  val displayLinkAsPrimaryOption by rememberDisplayLinkAndSyncAsPrimaryPath(isLinkAndSyncAvailable)
+  val displayLinkAsPrimaryOption by rememberDisplayLinkAndSyncAsPrimaryPath(state.isLinkAndSyncAvailable)
 
   when (windowBreakpoint) {
     is WindowBreakpoint.Small -> {
       CompactLayout(
+        state = state,
         onEvent = onEvent,
         onRestoreOrTransferClick = onRestoreOrTransferClick,
-        onTermsAndPrivacyClick = onTermsAndPrivacyClick,
         modifier = modifier
       )
     }
 
     is WindowBreakpoint.Medium -> {
       MediumLayout(
+        state = state,
         onEvent = onEvent,
         onRestoreOrTransferClick = onRestoreOrTransferClick,
-        onTermsAndPrivacyClick = onTermsAndPrivacyClick,
         modifier = modifier
       )
     }
 
     is WindowBreakpoint.Large -> {
       LargeLayout(
-        displayLinkAsPrimaryOption = displayLinkAsPrimaryOption,
+        state = state,
         onEvent = onEvent,
-        onTermsAndPrivacyClick = onTermsAndPrivacyClick,
+        displayLinkAsPrimaryOption = displayLinkAsPrimaryOption,
         onRestoreOrTransferClick = onRestoreOrTransferClick,
         modifier = modifier
       )
@@ -135,8 +141,8 @@ fun WelcomeScreen(
 
 @Composable
 private fun CompactLayout(
+  state: WelcomeScreenState,
   onEvent: (WelcomeScreenEvents) -> Unit,
-  onTermsAndPrivacyClick: () -> Unit,
   onRestoreOrTransferClick: () -> Unit,
   modifier: Modifier = Modifier
 ) {
@@ -144,6 +150,7 @@ private fun CompactLayout(
     modifier = modifier
       .fillMaxSize()
       .testTag(TestTags.WELCOME_SCREEN),
+    topBar = { WelcomeTopAppBar(onEvent) },
     content = {
       Column(
         modifier = Modifier.fillMaxSize(),
@@ -175,13 +182,15 @@ private fun CompactLayout(
           modifier = Modifier.widthIn(max = 320.dp),
           horizontalAlignment = Alignment.CenterHorizontally
         ) {
-          TermsAndPrivacy(onTermsAndPrivacyClick = onTermsAndPrivacyClick)
+          TermsAndPrivacy(onEvent)
 
           Spacer(modifier = Modifier.height(16.dp))
 
           PrimaryDeviceCallToActionButtons(
             onEvent = onEvent,
-            onRestoreOrTransferClick = onRestoreOrTransferClick
+            onRestoreOrTransferClick = onRestoreOrTransferClick,
+            isLinkAndSyncAvailable = state.isLinkAndSyncAvailable,
+            showRestoreOrTransfer = state.showRestoreOrTransfer
           )
 
           Spacer(modifier = Modifier.height(48.dp))
@@ -193,8 +202,8 @@ private fun CompactLayout(
 
 @Composable
 private fun MediumLayout(
+  state: WelcomeScreenState,
   onEvent: (WelcomeScreenEvents) -> Unit,
-  onTermsAndPrivacyClick: () -> Unit,
   onRestoreOrTransferClick: () -> Unit,
   modifier: Modifier = Modifier
 ) {
@@ -202,6 +211,7 @@ private fun MediumLayout(
     modifier = modifier
       .fillMaxSize()
       .padding(bottom = 56.dp),
+    topBar = { WelcomeTopAppBar(onEvent) },
     content = {
       Box {
         Row(modifier = Modifier.fillMaxWidth()) {
@@ -221,7 +231,7 @@ private fun MediumLayout(
         }
 
         TermsAndPrivacy(
-          onTermsAndPrivacyClick = onTermsAndPrivacyClick,
+          onEvent = onEvent,
           modifier = Modifier
             .align(Alignment.BottomCenter)
             .padding(bottom = 24.dp)
@@ -239,7 +249,9 @@ private fun MediumLayout(
         ) {
           PrimaryDeviceCallToActionButtons(
             onEvent = onEvent,
-            onRestoreOrTransferClick = onRestoreOrTransferClick
+            onRestoreOrTransferClick = onRestoreOrTransferClick,
+            isLinkAndSyncAvailable = state.isLinkAndSyncAvailable,
+            showRestoreOrTransfer = state.showRestoreOrTransfer
           )
         }
       }
@@ -249,18 +261,19 @@ private fun MediumLayout(
 
 @Composable
 private fun LargeLayout(
-  displayLinkAsPrimaryOption: Boolean,
+  state: WelcomeScreenState,
   onEvent: (WelcomeScreenEvents) -> Unit,
-  onTermsAndPrivacyClick: () -> Unit,
+  displayLinkAsPrimaryOption: Boolean,
   onRestoreOrTransferClick: () -> Unit,
   modifier: Modifier = Modifier
 ) {
   RegistrationScaffold(
     modifier = modifier.fillMaxSize(),
+    topBar = { WelcomeTopAppBar(onEvent) },
     content = {
       Row(
         horizontalArrangement = SpaceAround,
-        modifier = Modifier.padding(vertical = 56.dp)
+        modifier = Modifier.padding(horizontal = 32.dp, vertical = 56.dp)
       ) {
         HeroImage(
           modifier = Modifier
@@ -288,7 +301,7 @@ private fun LargeLayout(
             Spacer(modifier = Modifier.height(77.dp))
 
             TermsAndPrivacy(
-              onTermsAndPrivacyClick = onTermsAndPrivacyClick,
+              onEvent = onEvent,
               modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .padding(bottom = 8.dp)
@@ -301,11 +314,53 @@ private fun LargeLayout(
             } else {
               PrimaryDeviceCallToActionButtons(
                 onEvent = onEvent,
-                onRestoreOrTransferClick = onRestoreOrTransferClick
+                onRestoreOrTransferClick = onRestoreOrTransferClick,
+                isLinkAndSyncAvailable = state.isLinkAndSyncAvailable,
+                showRestoreOrTransfer = state.showRestoreOrTransfer
               )
             }
           }
         }
+      }
+    }
+  )
+}
+
+@Composable
+private fun WelcomeTopAppBar(onEvent: (WelcomeScreenEvents) -> Unit) {
+  Scaffolds.DefaultTopAppBar(
+    title = "",
+    titleContent = { _, _ -> },
+    onNavigationClick = {},
+    navigationIcon = null,
+    actions = {
+      val menuController = remember { DropdownMenus.MenuController() }
+
+      IconButton(
+        onClick = { menuController.show() },
+        modifier = Modifier
+          .padding(horizontal = 8.dp)
+          .testTag(TestTags.WELCOME_PROXY_MENU_BUTTON)
+      ) {
+        Icon(
+          imageVector = ImageVector.vectorResource(CoreR.drawable.symbol_more_vertical_24),
+          contentDescription = stringResource(R.string.RegistrationActivity_open_menu)
+        )
+      }
+
+      DropdownMenus.Menu(
+        controller = menuController,
+        offsetX = 24.dp,
+        offsetY = 0.dp
+      ) {
+        DropdownMenus.Item(
+          text = { Text(text = stringResource(R.string.RegistrationActivity_use_proxy)) },
+          onClick = {
+            menuController.hide()
+            onEvent(WelcomeScreenEvents.ViewProxySettings)
+          },
+          modifier = Modifier.testTag(TestTags.WELCOME_PROXY_MENU_ITEM)
+        )
       }
     }
   )
@@ -341,11 +396,11 @@ private fun Headline(
 
 @Composable
 private fun TermsAndPrivacy(
-  onTermsAndPrivacyClick: () -> Unit,
+  onEvent: (WelcomeScreenEvents) -> Unit,
   modifier: Modifier = Modifier
 ) {
   TextButton(
-    onClick = onTermsAndPrivacyClick,
+    onClick = { onEvent(WelcomeScreenEvents.ViewTermsAndPrivacy) },
     colors = ButtonDefaults.textButtonColors(
       contentColor = MaterialTheme.colorScheme.onSurfaceVariant
     ),
@@ -361,7 +416,9 @@ private fun TermsAndPrivacy(
 @Composable
 private fun PrimaryDeviceCallToActionButtons(
   onEvent: (WelcomeScreenEvents) -> Unit,
-  onRestoreOrTransferClick: () -> Unit
+  onRestoreOrTransferClick: () -> Unit,
+  isLinkAndSyncAvailable: Boolean,
+  showRestoreOrTransfer: Boolean
 ) {
   Buttons.LargeTonal(
     onClick = { onEvent(WelcomeScreenEvents.Continue) },
@@ -372,18 +429,37 @@ private fun PrimaryDeviceCallToActionButtons(
     Text(stringResource(R.string.RegistrationActivity_continue))
   }
 
-  Spacer(modifier = Modifier.height(17.dp))
+  if (showRestoreOrTransfer) {
+    Spacer(modifier = Modifier.height(16.dp))
 
-  Buttons.LargeTonal(
-    onClick = onRestoreOrTransferClick,
-    colors = ButtonDefaults.filledTonalButtonColors(
-      containerColor = SignalTheme.colors.colorSurface2
-    ),
-    modifier = Modifier
-      .fillMaxWidth()
-      .testTag(TestTags.WELCOME_RESTORE_OR_TRANSFER_BUTTON)
-  ) {
-    Text(stringResource(R.string.registration_activity__restore_or_transfer))
+    Buttons.LargeTonal(
+      onClick = onRestoreOrTransferClick,
+      colors = ButtonDefaults.filledTonalButtonColors(
+        containerColor = SignalTheme.colors.colorSurface2
+      ),
+      modifier = Modifier
+        .fillMaxWidth()
+        .testTag(TestTags.WELCOME_RESTORE_OR_TRANSFER_BUTTON)
+    ) {
+      Text(stringResource(R.string.registration_activity__restore_or_transfer))
+    }
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    // GRAPHENE: keep the link-device option on the first screen when linking is available.
+    if (isLinkAndSyncAvailable) {
+      Buttons.LargeTonal(
+        onClick = { onEvent(WelcomeScreenEvents.LinkDevice) },
+        colors = ButtonDefaults.filledTonalButtonColors(
+          containerColor = SignalTheme.colors.colorSurface2
+        ),
+        modifier = Modifier
+          .fillMaxWidth()
+          .testTag(TestTags.WELCOME_LINK_DEVICE_BUTTON)
+      ) {
+        Text(stringResource(R.string.WelcomeScreen__link_your_account))
+      }
+    }
   }
 }
 
@@ -405,7 +481,9 @@ private fun ColumnScope.SecondaryDeviceCallToActionButtons(
     modifier = Modifier.align(Alignment.CenterHorizontally)
   ) {
     Text(
-      text = stringResource(R.string.WelcomeScreen__not_on_signal_yet)
+      text = stringResource(R.string.WelcomeScreen__not_on_signal_yet),
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 
     TextButton(
@@ -555,7 +633,15 @@ private fun rememberDisplayLinkAndSyncAsPrimaryPath(isLinkAndSyncAvailable: Bool
 @Composable
 private fun WelcomeScreenPreview() {
   Previews.Preview {
-    WelcomeScreen(onEvent = {})
+    WelcomeScreen(state = WelcomeScreenState(), onEvent = {})
+  }
+}
+
+@TabletPortraitDayPreview
+@Composable
+private fun WelcomeScreenLinkedDevicePreview() {
+  Previews.Preview {
+    WelcomeScreen(state = WelcomeScreenState(isLinkAndSyncAvailable = true), onEvent = {})
   }
 }
 
